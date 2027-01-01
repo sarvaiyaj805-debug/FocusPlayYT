@@ -192,8 +192,6 @@ class MainActivity : AppCompatActivity() {
 
         wv.settings.apply {
             javaScriptEnabled = true
-        isFocusable = true
-        isFocusableInTouchMode = true
             domStorageEnabled = true
             databaseEnabled = true
             mediaPlaybackRequiresUserGesture = false
@@ -209,6 +207,16 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        wv.isFocusable = true
+        wv.isFocusableInTouchMode = true
+        wv.setOnTouchListener { v, event ->
+            when (event?.action) {
+                android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP -> {
+                    if (v != null && !v.hasFocus()) v.requestFocus()
+                }
+            }
+            false
+        }
         wv.addJavascriptInterface(WebBridge(), "AndroidBridge")
 
         wv.webViewClient = object : WebViewClient() {
@@ -240,6 +248,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         wv.webChromeClient = object : WebChromeClient() {
+            override fun getDefaultVideoPoster(): android.graphics.Bitmap? {
+                return android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)
+            }
             override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
                 if (customView != null) {
                     callback?.onCustomViewHidden()
