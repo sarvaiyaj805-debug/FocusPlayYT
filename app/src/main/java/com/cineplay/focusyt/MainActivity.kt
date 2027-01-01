@@ -1,5 +1,6 @@
-import android.content.Context
 package com.cineplay.focusyt
+
+import android.content.Context
 
 import android.Manifest
 import android.annotation.SuppressLint
