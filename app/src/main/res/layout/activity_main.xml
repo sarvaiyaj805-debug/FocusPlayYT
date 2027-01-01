@@ -30,6 +30,7 @@
                     android:layout_height="12dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_play" />
+    <Button android:id="@+id/btnClearCache" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Clear Cache" />
             </FrameLayout>
 
             <TextView
@@ -199,6 +200,7 @@
                     </LinearLayout>
                 </LinearLayout>
             </ScrollView>
+    <Button android:id="@+id/btnClearCache" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Clear Cache" />
         </FrameLayout>
 
         <!-- 3-TAB BOTTOM BAR: YT MUSIC | YOUTUBE | SETTINGS -->
@@ -236,4 +238,5 @@
         android:layout_height="match_parent"
         android:background="#000000"
         android:visibility="gone" />
+    <Button android:id="@+id/btnClearCache" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Clear Cache" />
 </FrameLayout>
