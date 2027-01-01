@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.FocusPlay" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="colorPrimary">#FF2424</item>
+        <item name="colorSecondary">#FF2424</item>
+        <item name="alertDialogTheme">@style/Theme.FocusPlay.Dialog</item>
+    </style>
+
+    <style name="Theme.FocusPlay.Dialog" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_dialog_dark</item>
+        <item name="colorAccent">#FF3B30</item>
+        <item name="colorPrimary">#FF3B30</item>
+        <item name="android:textColorPrimary">#FFFFFF</item>
+        <item name="android:textColorSecondary">#B0B0B8</item>
+    </style>
+</resources>
