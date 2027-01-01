@@ -88,6 +88,7 @@ class MainActivity : AppCompatActivity() {
         if (!DeviceGuard.enforceOrExit(this)) return
 
         setContentView(R.layout.activity_main)
+        findViewById<android.view.View>(R.id.btnClearCache)?.setOnClickListener { clearAppCache() }
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
         val sp = getSharedPreferences("focusyt_settings", MODE_PRIVATE)
@@ -478,6 +479,16 @@ class MainActivity : AppCompatActivity() {
             action = YtBackgroundService.ACTION_START
         }
         ContextCompat.startForegroundService(this, svcIntent)
+    }
+
+    private fun clearAppCache() {
+        try {
+            webYtMusic.clearCache(true)
+            webYoutube.clearCache(true)
+            cacheDir.deleteRecursively()
+            codeCacheDir.deleteRecursively()
+            android.widget.Toast.makeText(this, "Cache cleared", android.widget.Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {}
     }
 
     private fun stopBgServiceIfRunning() {
