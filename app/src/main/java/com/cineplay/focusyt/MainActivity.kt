@@ -192,6 +192,8 @@ class MainActivity : AppCompatActivity() {
 
         wv.settings.apply {
             javaScriptEnabled = true
+        isFocusable = true
+        isFocusableInTouchMode = true
             domStorageEnabled = true
             databaseEnabled = true
             mediaPlaybackRequiresUserGesture = false
