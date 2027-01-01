@@ -20,7 +20,6 @@ import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.media.app.NotificationCompat.MediaStyle
-import androidx.media.session.MediaButtonReceiver
 
 object YtBgBridge {
     @Volatile var onTogglePlayPause: (() -> Unit)? = null
@@ -85,17 +84,10 @@ class YtBackgroundService : Service() {
     }
 
     private fun initMediaSession() {
-        val mbrIntent = Intent(Intent.ACTION_MEDIA_BUTTON).apply {
-            setClass(this@YtBackgroundService, YtBackgroundService::class.java)
-        }
-        val mbrPi = PendingIntent.getBroadcast(
-            this, 35, mbrIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val session = MediaSessionCompat(this, "FocusPlayYtSession").apply {
             setSessionActivity(buildOpenPendingIntent())
-            setMediaButtonReceiver(mbrPi)
             setCallback(object : MediaSessionCompat.Callback() {
                 override fun onPlay() {
                     YtBgBridge.isPlaying = true
@@ -150,9 +142,6 @@ class YtBackgroundService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == Intent.ACTION_MEDIA_BUTTON) {
-            mediaSession?.let { MediaButtonReceiver.handleIntent(it, intent) }
-            return START_NOT_STICKY
         }
 
         when (intent?.action) {
