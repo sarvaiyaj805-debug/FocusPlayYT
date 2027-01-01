@@ -84,8 +84,6 @@ class YtBackgroundService : Service() {
     }
 
     private fun initMediaSession() {
-        )
-
         val session = MediaSessionCompat(this, "FocusPlayYtSession").apply {
             setSessionActivity(buildOpenPendingIntent())
             setCallback(object : MediaSessionCompat.Callback() {
@@ -142,8 +140,6 @@ class YtBackgroundService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        }
-
         when (intent?.action) {
             ACTION_START -> {
                 YtBgBridge.isServiceRunning = true
