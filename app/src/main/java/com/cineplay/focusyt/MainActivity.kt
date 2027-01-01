@@ -1,3 +1,4 @@
+import android.content.Context
 package com.cineplay.focusyt
 
 import android.Manifest
