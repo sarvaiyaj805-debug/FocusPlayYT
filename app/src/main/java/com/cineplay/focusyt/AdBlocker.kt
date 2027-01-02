@@ -44,7 +44,7 @@ object AdBlocker {
         val full = uri.toString().lowercase(Locale.US)
 
         if (host.endsWith("googlevideo.com")) {
-            return full.contains("&ctier=l") || full.contains("&oad=") || full.contains("&adformat=")
+            return false
         }
         if (host.endsWith("ytimg.com") || host.endsWith("ggpht.com")) {
             return false
@@ -103,7 +103,6 @@ object AdBlocker {
                     document.addEventListener('visibilitychange', stopVis, true);
                     document.addEventListener('webkitvisibilitychange', stopVis, true);
                     window.addEventListener('pagehide', stopVis, true);
-                    window.addEventListener('blur', stopVis, true);
 
                     // 2. Native control helpers
                     window.focusPlayPause = function() {
@@ -131,7 +130,7 @@ object AdBlocker {
                                    '.ytp-ad-player-overlay, .ytp-ad-player-overlay-layout, .ytp-pause-overlay, ' +
                                    'ytm-promoted-sparkles-web-renderer, ytm-ad-slot-renderer, ytm-companion-ad-renderer, ' +
                                    'ytmusic-mealbar-promo-renderer, ytmusic-statement-banner-renderer, ' +
-                                   'tp-yt-paper-dialog ytd-mealbar-promo-renderer, .ad-created .video-ads { display: none !important; } ';
+                                   '.ad-created .video-ads { display: none !important; } ';
                         }
                         if (window.__fpHideShorts) {
                             css += 'ytm-reel-shelf-renderer, ytm-pivot-bar-item-renderer:has(.pivot-shorts), ' +
@@ -152,7 +151,7 @@ object AdBlocker {
                             if (playerEl && (playerEl.classList.contains('ad-showing') || playerEl.classList.contains('ad-interrupting'))) {
                                 isAd = true;
                             }
-                            if (!isAd && document.querySelector('.ytp-ad-player-overlay, .ytp-ad-text, .ytp-ad-preview-container')) {
+                            if (false) {
                                 isAd = true;
                             }
 
@@ -169,7 +168,7 @@ object AdBlocker {
                                         v.playbackRate = 16;
                                     }
                                 } catch (e) {}
-                                var skipBtns = document.querySelectorAll('.ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-skip-ad-button, .ytp-ad-overlay-close-button, button[class*="skip"]');
+                                var skipBtns = document.querySelectorAll('.ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-skip-ad-button, .ytp-ad-overlay-close-button');
                                 for (var i = 0; i < skipBtns.length; i++) {
                                     try { skipBtns[i].click(); } catch (e) {}
                                 }
@@ -197,7 +196,7 @@ object AdBlocker {
                                 try { AndroidBridge.onPlayStateChanged(playing); } catch (e) {}
                             }
                         }
-                    }, 350);
+                    }, 800);
                 } else {
                     if (window.__fpRefreshCss) window.__fpRefreshCss();
                 }

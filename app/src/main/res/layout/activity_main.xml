@@ -91,13 +91,6 @@
                 android:layout_height="match_parent"
                 android:background="#000000" />
 
-            <!-- TAB 1: DIRECT YOUTUBE -->
-            <com.cineplay.focusyt.BackgroundWebView
-                android:id="@+id/webYoutube"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="#000000"
-                android:visibility="gone" />
 
             <!-- TAB 2: SETTINGS -->
             <ScrollView
@@ -134,8 +127,8 @@
 
                         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
                             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ad Blocker (YouTube &amp; YT Music)" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold"/>
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Block ad domains, banners &amp; auto-skip video ads" android:textColor="#888890" android:textSize="12sp"/>
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ad Blocker (YT Music)" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold"/>
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Block ad domains, banners &amp; auto-skip audio ads" android:textColor="#888890" android:textSize="12sp"/>
                             </LinearLayout>
                             <androidx.appcompat.widget.SwitchCompat android:id="@+id/swAdBlock" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
                         </LinearLayout>
@@ -145,20 +138,11 @@
                         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
                             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
                                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Screen-Off Background Play" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold"/>
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Keep music &amp; videos playing when phone is locked" android:textColor="#888890" android:textSize="12sp"/>
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Keep music playing when phone is locked" android:textColor="#888890" android:textSize="12sp"/>
                             </LinearLayout>
                             <androidx.appcompat.widget.SwitchCompat android:id="@+id/swBgPlay" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
                         </LinearLayout>
 
-                        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="12dp" android:background="#222226"/>
-
-                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hide YouTube Shorts" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold"/>
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hide Shorts shelves &amp; Shorts tab on YouTube" android:textColor="#888890" android:textSize="12sp"/>
-                            </LinearLayout>
-                            <androidx.appcompat.widget.SwitchCompat android:id="@+id/swHideShorts" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
-                        </LinearLayout>
 
                         <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="12dp" android:background="#222226"/>
 
@@ -193,15 +177,15 @@
                         android:background="@drawable/bg_card_dark"
                         android:orientation="vertical"
                         android:padding="14dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="FocusPlay YT &amp; Music v4.2 (MediaSession + AudioFocus)" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="FocusPlay YT Music v4.2 (MediaSession + AudioFocus)" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold"/>
                         <TextView android:id="@+id/tvDeviceLockStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Hardware Device Lock: Verified" android:textColor="#4CAF50" android:textSize="12sp" android:textStyle="bold"/>
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Direct YouTube Music &amp; YouTube in one lightweight app with Ad Blocker, Hide Shorts &amp; Screen-Off Background Playback." android:textColor="#888890" android:textSize="12sp"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Lightweight YouTube Music player with Ad Blocker Direct YouTube Music &amp; YouTube in one lightweight app with Ad Blocker, Hide Shorts &amp; Screen-Off Background Playback.amp; Screen-Off Background Playback." android:textColor="#888890" android:textSize="12sp"/>
                     </LinearLayout>
                 </LinearLayout>
             </ScrollView>
         </FrameLayout>
 
-        <!-- 3-TAB BOTTOM BAR: YT MUSIC | YOUTUBE | SETTINGS -->
+        <!-- 2-TAB BOTTOM BAR: YT MUSIC | SETTINGS -->
         <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1A1A1E"/>
 
         <LinearLayout
@@ -217,10 +201,6 @@
                 <TextView android:id="@+id/tvTabYtMusic" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="YT Music" android:textSize="11sp"/>
             </LinearLayout>
 
-            <LinearLayout android:id="@+id/tabYoutube" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-                <ImageView android:id="@+id/ivTabYoutube" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_play"/>
-                <TextView android:id="@+id/tvTabYoutube" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="YouTube" android:textSize="11sp"/>
-            </LinearLayout>
 
             <LinearLayout android:id="@+id/tabSettings" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
                 <ImageView android:id="@+id/ivTabSettings" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_settings"/>

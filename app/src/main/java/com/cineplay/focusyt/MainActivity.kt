@@ -41,13 +41,11 @@ import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : AppCompatActivity() {
 
-    private var currentTab = 0 // 0=YT Music, 1=YouTube, 2=Settings
+    private var currentTab = 0 // 0=YT Music, 1=Settings
     private var ytMusicLoaded = false
-    private var youtubeLoaded = false
 
     private var adBlockEnabled = true
     private var bgPlayEnabled = true
-    private var hideShortsEnabled = true
     private var isCurrentlyPlaying = false
     private var lastBgUpdateMs = 0L
     private var audioManager: AudioManager? = null
@@ -59,13 +57,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnTopBgToggle: ImageView
 
     private lateinit var webYtMusic: BackgroundWebView
-    private lateinit var webYoutube: BackgroundWebView
     private lateinit var settingsContainer: ScrollView
 
     private lateinit var ivTabYtMusic: ImageView
     private lateinit var tvTabYtMusic: TextView
-    private lateinit var ivTabYoutube: ImageView
-    private lateinit var tvTabYoutube: TextView
     private lateinit var ivTabSettings: ImageView
     private lateinit var tvTabSettings: TextView
 
@@ -93,11 +88,9 @@ class MainActivity : AppCompatActivity() {
         val sp = getSharedPreferences("focusyt_settings", MODE_PRIVATE)
         adBlockEnabled = sp.getBoolean("yt_adblock", true)
         bgPlayEnabled = sp.getBoolean("yt_bg_play", true)
-        hideShortsEnabled = sp.getBoolean("yt_hide_shorts", true)
 
         bindViews()
-        setupWebView(webYtMusic, isMusic = true)
-        setupWebView(webYoutube, isMusic = false)
+        setupWebView(webYtMusic)
         setupControls()
         setupSettings()
         wireBgBridge()
@@ -109,7 +102,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         handleIncomingIntent(intent)
-        if (!ytMusicLoaded && !youtubeLoaded) {
+        if (!ytMusicLoaded) {
             switchTab(0)
         }
     }
@@ -126,10 +119,6 @@ class MainActivity : AppCompatActivity() {
             switchTab(0)
             webYtMusic.loadUrl(url)
             ytMusicLoaded = true
-        } else if (url.contains("youtube.com") || url.contains("youtu.be")) {
-            switchTab(1)
-            webYoutube.loadUrl(url)
-            youtubeLoaded = true
         }
     }
 
@@ -140,13 +129,10 @@ class MainActivity : AppCompatActivity() {
         btnTopBgToggle = findViewById(R.id.btnTopBgToggle)
 
         webYtMusic = findViewById(R.id.webYtMusic)
-        webYoutube = findViewById(R.id.webYoutube)
         settingsContainer = findViewById(R.id.settingsContainer)
 
         ivTabYtMusic = findViewById(R.id.ivTabYtMusic)
         tvTabYtMusic = findViewById(R.id.tvTabYtMusic)
-        ivTabYoutube = findViewById(R.id.ivTabYoutube)
-        tvTabYoutube = findViewById(R.id.tvTabYoutube)
         ivTabSettings = findViewById(R.id.ivTabSettings)
         tvTabSettings = findViewById(R.id.tvTabSettings)
 
@@ -154,7 +140,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun activeWebView(): BackgroundWebView {
-        return if (currentTab == 1) webYoutube else webYtMusic
+        return webYtMusic
     }
 
     private fun wireBgBridge() {
@@ -181,7 +167,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     @SuppressLint("SetJavaScriptEnabled")
-    private fun setupWebView(wv: BackgroundWebView, isMusic: Boolean) {
+    private fun setupWebView(wv: BackgroundWebView) {
         wv.setBackgroundColor(Color.BLACK)
         wv.allowBackgroundPlay = bgPlayEnabled
 
@@ -197,25 +183,11 @@ class MainActivity : AppCompatActivity() {
             cacheMode = WebSettings.LOAD_DEFAULT
             useWideViewPort = true
             loadWithOverviewMode = true
-            // Desktop-friendly Chrome UA on YT Music unlocks full player without "Open in App" nag;
-            // Mobile Chrome UA on YouTube gives smooth mobile layout.
-            userAgentString = if (isMusic) {
-                "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36"
-            } else {
-                "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36"
-            }
+            userAgentString = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36"
         }
 
         wv.isFocusable = true
         wv.isFocusableInTouchMode = true
-        wv.setOnTouchListener { v, event ->
-            when (event?.action) {
-                android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP -> {
-                    if (v != null && !v.hasFocus()) v.requestFocus()
-                }
-            }
-            false
-        }
         wv.addJavascriptInterface(WebBridge(), "AndroidBridge")
 
         wv.webViewClient = object : WebViewClient() {
@@ -288,7 +260,7 @@ class MainActivity : AppCompatActivity() {
         val script = AdBlocker.buildInjectionScript(
             adBlockEnabled = adBlockEnabled,
             bgPlayEnabled = bgPlayEnabled,
-            hideShortsEnabled = hideShortsEnabled
+            hideShortsEnabled = false
         )
         try {
             wv.evaluateJavascript(script, null)
@@ -298,11 +270,11 @@ class MainActivity : AppCompatActivity() {
     private fun setupControls() {
         findViewById<View>(R.id.btnWebBack).setOnClickListener {
             val wv = activeWebView()
-            if (currentTab != 2 && wv.canGoBack()) wv.goBack()
+            if (currentTab == 0 && wv.canGoBack()) wv.goBack()
         }
 
         findViewById<View>(R.id.btnWebReload).setOnClickListener {
-            if (currentTab != 2) activeWebView().reload()
+            if (currentTab == 0) activeWebView().reload()
         }
 
         findViewById<View>(R.id.btnTopSleep).setOnClickListener { showSleepTimerDialog() }
@@ -310,13 +282,11 @@ class MainActivity : AppCompatActivity() {
         btnTopBgToggle.setOnClickListener {
             bgPlayEnabled = !bgPlayEnabled
             webYtMusic.allowBackgroundPlay = bgPlayEnabled
-            webYoutube.allowBackgroundPlay = bgPlayEnabled
             getSharedPreferences("focusyt_settings", MODE_PRIVATE)
                 .edit().putBoolean("yt_bg_play", bgPlayEnabled).apply()
             findViewById<SwitchCompat>(R.id.swBgPlay).isChecked = bgPlayEnabled
             updateBgToggleIcon()
             injectInto(webYtMusic)
-            injectInto(webYoutube)
             if (!bgPlayEnabled) stopBgServiceIfRunning()
             Toast.makeText(
                 this,
@@ -326,51 +296,27 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<View>(R.id.tabYtMusic).setOnClickListener { switchTab(0) }
-        findViewById<View>(R.id.tabYoutube).setOnClickListener { switchTab(1) }
-        findViewById<View>(R.id.tabSettings).setOnClickListener { switchTab(2) }
+        findViewById<View>(R.id.tabSettings).setOnClickListener { switchTab(1) }
     }
 
     private fun switchTab(tab: Int) {
-        // Pause the other WebView when switching between YT Music and YouTube so both don't overlap!
-        if (tab == 0 && currentTab == 1) {
-            webYoutube.evaluateJavascript("if(window.focusPlayPause){focusPlayPause();}", null)
-        } else if (tab == 1 && currentTab == 0) {
-            webYtMusic.evaluateJavascript("if(window.focusPlayPause){focusPlayPause();}", null)
-        }
-
         currentTab = tab
         val active = 0xFFFFFFFF.toInt()
         val inactive = 0xFF7A7A84.toInt()
-
         ivTabYtMusic.setColorFilter(if (tab == 0) 0xFFFF3B30.toInt() else inactive)
         tvTabYtMusic.setTextColor(if (tab == 0) active else inactive)
-        ivTabYoutube.setColorFilter(if (tab == 1) 0xFFFF3B30.toInt() else inactive)
-        tvTabYoutube.setTextColor(if (tab == 1) active else inactive)
-        ivTabSettings.setColorFilter(if (tab == 2) 0xFFFF3B30.toInt() else inactive)
-        tvTabSettings.setTextColor(if (tab == 2) active else inactive)
-
+        ivTabSettings.setColorFilter(if (tab == 1) 0xFFFF3B30.toInt() else inactive)
+        tvTabSettings.setTextColor(if (tab == 1) active else inactive)
         webYtMusic.visibility = if (tab == 0) View.VISIBLE else View.GONE
-        webYoutube.visibility = if (tab == 1) View.VISIBLE else View.GONE
-        settingsContainer.visibility = if (tab == 2) View.VISIBLE else View.GONE
-
-        when (tab) {
-            0 -> {
-                tvTopTitle.text = "YouTube Music"
-                if (!ytMusicLoaded) {
-                    ytMusicLoaded = true
-                    webYtMusic.loadUrl("https://music.youtube.com")
-                }
+        settingsContainer.visibility = if (tab == 1) View.VISIBLE else View.GONE
+        if (tab == 0) {
+            tvTopTitle.text = "YouTube Music"
+            if (!ytMusicLoaded) {
+                ytMusicLoaded = true
+                webYtMusic.loadUrl("https://music.youtube.com")
             }
-            1 -> {
-                tvTopTitle.text = "YouTube"
-                if (!youtubeLoaded) {
-                    youtubeLoaded = true
-                    webYoutube.loadUrl("https://m.youtube.com")
-                }
-            }
-            2 -> {
-                tvTopTitle.text = "Settings"
-            }
+        } else {
+            tvTopTitle.text = "Settings"
         }
     }
 
@@ -378,41 +324,30 @@ class MainActivity : AppCompatActivity() {
         val sp = getSharedPreferences("focusyt_settings", MODE_PRIVATE)
         val swAdBlock = findViewById<SwitchCompat>(R.id.swAdBlock)
         val swBgPlay = findViewById<SwitchCompat>(R.id.swBgPlay)
-        val swHideShorts = findViewById<SwitchCompat>(R.id.swHideShorts)
 
         findViewById<TextView>(R.id.tvDeviceLockStatus).text = DeviceGuard.getStatusLabel()
 
         swAdBlock.isChecked = adBlockEnabled
         swBgPlay.isChecked = bgPlayEnabled
-        swHideShorts.isChecked = hideShortsEnabled
 
         swAdBlock.setOnCheckedChangeListener { _, checked ->
             adBlockEnabled = checked
             sp.edit().putBoolean("yt_adblock", checked).apply()
             injectInto(webYtMusic)
-            injectInto(webYoutube)
         }
 
         swBgPlay.setOnCheckedChangeListener { _, checked ->
             bgPlayEnabled = checked
             webYtMusic.allowBackgroundPlay = checked
-            webYoutube.allowBackgroundPlay = checked
             sp.edit().putBoolean("yt_bg_play", checked).apply()
             updateBgToggleIcon()
             injectInto(webYtMusic)
-            injectInto(webYoutube)
             if (!checked) stopBgServiceIfRunning()
         }
 
-        swHideShorts.setOnCheckedChangeListener { _, checked ->
-            hideShortsEnabled = checked
-            sp.edit().putBoolean("yt_hide_shorts", checked).apply()
-            injectInto(webYoutube)
-        }
 
         findViewById<View>(R.id.rowClearCache).setOnClickListener {
             webYtMusic.clearCache(true)
-            webYoutube.clearCache(true)
             Toast.makeText(this, "Web cache cleared", Toast.LENGTH_SHORT).show()
         }
     }
@@ -440,7 +375,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun pauseBothWebViews() {
         try { webYtMusic.evaluateJavascript("if(window.focusPlayPause){focusPlayPause();}", null) } catch (_: Exception) {}
-        try { webYoutube.evaluateJavascript("if(window.focusPlayPause){focusPlayPause();}", null) } catch (_: Exception) {}
     }
 
     private fun requestMediaFocus() {
@@ -485,7 +419,7 @@ class MainActivity : AppCompatActivity() {
     private fun startBgServiceIfNeeded() {
         if (!bgPlayEnabled) return
         requestMediaFocus()
-        val activePlaying = if (isCurrentlyPlaying) true else (ytMusicLoaded || youtubeLoaded)
+        val activePlaying = if (isCurrentlyPlaying) true else ytMusicLoaded
         YtBgBridge.isPlaying = activePlaying
         val svcIntent = Intent(this, YtBackgroundService::class.java).apply {
             action = YtBackgroundService.ACTION_START
@@ -536,7 +470,7 @@ class MainActivity : AppCompatActivity() {
     override fun onBackPressed() {
         when {
             customView != null -> activeWebView().webChromeClient?.onHideCustomView()
-            currentTab != 2 && activeWebView().canGoBack() -> activeWebView().goBack()
+            currentTab == 0 && activeWebView().canGoBack() -> activeWebView().goBack()
             else -> super.onBackPressed()
         }
     }
@@ -544,7 +478,6 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         webYtMusic.onResume()
-        webYoutube.onResume()
         if (YtBgBridge.isServiceRunning) {
             scheduleBgUpdate()
         }
@@ -557,7 +490,6 @@ class MainActivity : AppCompatActivity() {
         } else {
             pauseBothWebViews()
             webYtMusic.onPause()
-            webYoutube.onPause()
             abandonMediaFocus()
             stopBgServiceIfRunning()
         }
@@ -575,8 +507,6 @@ class MainActivity : AppCompatActivity() {
         try {
             webYtMusic.allowBackgroundPlay = false
             webYtMusic.destroy()
-            webYoutube.allowBackgroundPlay = false
-            webYoutube.destroy()
         } catch (_: Exception) {}
     }
 }
